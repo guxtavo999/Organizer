@@ -2,9 +2,10 @@ import { getLastTab, setLastTab } from './storage.js';
 import rotina from './tabs/rotina.js';
 import agua from './tabs/agua.js';
 import agenda from './tabs/agenda.js';
+import academia from './tabs/academia.js';
 
 // Único lugar para registrar abas. Ordem = ordem na barra inferior.
-const TABS = [rotina, agua, agenda];
+const TABS = [rotina, agua, agenda, academia];
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
