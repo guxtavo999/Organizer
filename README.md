@@ -8,7 +8,7 @@
 
 Rotina, água, compromissos e treino num app leve, sem cadastro, sem anúncios e que funciona sem internet.
 
-[**Abrir o app**](https://guxtavo999.github.io/app-pessoal/) · [Como instalar](#como-instalar-no-iphone) · [Como funciona](#como-funciona)
+[**Abrir o app**](https://guxtavo999.github.io/Organizer/) · [Como instalar](#como-instalar-no-iphone) · [Como funciona](#como-funciona)
 
 <br>
 
@@ -118,7 +118,7 @@ O Organizer é um app web (PWA): não passa pela App Store e não precisa de dow
 
 | | Passo |
 |---|---|
-| **1** | Abra **https://guxtavo999.github.io/app-pessoal/** no **Safari** (precisa ser o Safari). |
+| **1** | Abra **https://guxtavo999.github.io/Organizer/** no **Safari** (precisa ser o Safari). |
 | **2** | Toque no botão **Compartilhar** (o quadrado com a seta para cima). |
 | **3** | Role e escolha **Adicionar à Tela de Início**, depois **Adicionar**. |
 | **4** | Abra o app **pelo ícone novo** uma vez, com internet. Pronto: dali em diante funciona offline. |
