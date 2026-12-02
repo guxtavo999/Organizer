@@ -171,7 +171,7 @@ export default {
         btn.dataset.act = 'enable-alarm';
         box.append(btn);
       } else if (alarm === 'negado') {
-        box.append(h('span', '', 'Notificações bloqueadas. Libere em Ajustes › Notificações › App Pessoal para o alarme tocar com o app minimizado.'));
+        box.append(h('span', '', 'Notificações bloqueadas. Libere em Ajustes › Notificações › Organizer para o alarme tocar com o app minimizado.'));
       } else {
         return null;
       }

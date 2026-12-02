@@ -1,6 +1,6 @@
-# App Pessoal
+# Organizer
 
-Organizador pessoal para iPhone que funciona offline: abas Rotina, Água e Agenda.
+Organizador pessoal para iPhone que funciona offline: abas Rotina, Água, Agenda e Academia.
 
 ## Instalar no iPhone
 
@@ -17,7 +17,7 @@ Organizador pessoal para iPhone que funciona offline: abas Rotina, Água e Agend
 
 - Testes: `node --test tests/`
 - Servidor local: `node tools/serve.mjs` → http://localhost:8080/
-- Ícones: `node tools/make-icons.mjs`
+- Logo e ícones: `node tools/make-icons.mjs` (gera `icons/*.png` e `icons/logo.svg`)
 - Nova aba: criar `js/tabs/<nome>.js` (exporta `{ id, label, icon, mount }`), registrar em `TABS` em `js/app.js` e adicionar o arquivo em `ASSETS` no `sw.js`.
 - Publicar atualização: aumentar `CACHE_VERSION` no `sw.js` e enviar ao GitHub. O iPhone aplica na próxima abertura.
 
