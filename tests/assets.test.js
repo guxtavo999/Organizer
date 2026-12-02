@@ -39,7 +39,7 @@ test('nenhum caminho absoluto', () => {
 
 test('manifest', () => {
   const m = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(m.name, 'App Pessoal');
+  assert.equal(m.name, 'Organizer');
   assert.equal(m.display, 'standalone');
   assert.equal(m.lang, 'pt-BR');
   const sizes = m.icons.map(i => i.sizes);
