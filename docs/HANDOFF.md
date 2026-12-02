@@ -1,4 +1,5 @@
 # Handoff — estado do projeto (2026-11-15)
+n> Atualização 2026-12-01: aba **Academia** e servidor do alarme — ver `docs/ACADEMIA.md`.
 
 ## Onde estamos
 

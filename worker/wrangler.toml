@@ -1,0 +1,15 @@
+name = "app-pessoal-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+VAPID_PUBLIC = "BJT6uafO6AFJ091loil3NB6M73k-5X1yhgoGxZCMFS2AWA9hrdNfu16agblNeNI-KENOgQTU-FGs3dgZLJy1Mdo"
+# VAPID_PRIVATE_JWK é secret (wrangler secret put), nunca vai para o git.
+
+[[durable_objects.bindings]]
+name = "REST"
+class_name = "RestTimer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RestTimer"]
