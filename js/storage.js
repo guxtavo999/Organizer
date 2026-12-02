@@ -1,5 +1,6 @@
 import { DEFAULT_TASKS, isValidTask } from './routine.js';
 import { isValidItem } from './agenda.js';
+import { isValidExercise } from './gym.js';
 import { DEFAULT_CUPS, DEFAULT_GOAL_ML, isValidCup, isValidGoal } from './water.js';
 
 const PREFIX = 'app-pessoal:'; // a origem <usuario>.github.io é compartilhada com outros projetos
@@ -130,6 +131,62 @@ export function loadAgenda(store) {
 
 export function saveAgenda(items, store) {
   return write('agenda', JSON.stringify(items.filter(isValidItem).map(cleanItem)), store);
+}
+
+// Academia: exercícios por dia da semana ('0'..'6' = Date.getDay()); itens inválidos são descartados um a um.
+const cleanExercise = ({ id, name, desc, sets, reps, rest }) => ({ id, name, desc, sets, reps, rest });
+const DAY_KEYS = ['0', '1', '2', '3', '4', '5', '6'];
+
+export function loadGym(store) {
+  const gym = Object.fromEntries(DAY_KEYS.map(k => [k, []]));
+  try {
+    const data = JSON.parse(read('academia', store));
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      for (const k of DAY_KEYS) {
+        if (Array.isArray(data[k])) gym[k] = data[k].filter(isValidExercise).map(cleanExercise);
+      }
+    }
+  } catch { /* dado corrompido */ }
+  return gym;
+}
+
+export function saveGym(gym, store) {
+  const clean = {};
+  for (const k of DAY_KEYS) clean[k] = Array.isArray(gym[k]) ? gym[k].filter(isValidExercise).map(cleanExercise) : [];
+  return write('academia', JSON.stringify(clean), store);
+}
+
+// Academia: exercícios marcados como feitos no dia (zera sozinho, pois a chave tem a data).
+export function loadGymDone(key, store) {
+  const marks = {};
+  try {
+    const data = JSON.parse(read('academia-feito:' + key, store));
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      for (const [id, v] of Object.entries(data)) if (ID_OK(id) && v === true) marks[id] = true;
+    }
+  } catch { /* dado corrompido */ }
+  return marks;
+}
+
+export function saveGymDone(key, marks, store) {
+  const clean = {};
+  for (const [id, v] of Object.entries(marks)) if (ID_OK(id) && v === true) clean[id] = true;
+  return write('academia-feito:' + key, JSON.stringify(clean), store);
+}
+
+// Academia: descanso em andamento { id, endAt (ms), total (s) }, para sobreviver a fechar o app.
+export function loadRest(store) {
+  try {
+    const r = JSON.parse(read('academia-descanso', store));
+    if (r && typeof r.id === 'string' && Number.isFinite(r.endAt) && Number.isInteger(r.total) && r.total > 0) {
+      return { id: r.id, endAt: r.endAt, total: r.total };
+    }
+  } catch { /* dado corrompido */ }
+  return null;
+}
+
+export function saveRest(rest, store) {
+  return write('academia-descanso', JSON.stringify(rest ?? null), store);
 }
 
 export function getLastTab(store) {
