@@ -51,6 +51,7 @@ export default {
     }
 
     async function loadPhotoInto(box, id) {
+      await null; // o cartão ainda não foi pendurado na página quando esta função começa
       if (!urls.has(id)) {
         const blob = await getPhoto(id);
         if (blob && !urls.has(id)) urls.set(id, URL.createObjectURL(blob));

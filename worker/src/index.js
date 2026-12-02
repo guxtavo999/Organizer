@@ -17,6 +17,7 @@ export class RestTimer extends DurableObject {
     const endpoint = await this.ctx.storage.get('endpoint');
     if (!endpoint) return;
     const res = await sendPush(endpoint, this.env);
+    console.log('push', new URL(endpoint).host, res.status);
     if (res.status === 429 || res.status >= 500) throw new Error(`push ${res.status}`); // o Cloudflare tenta de novo
     await this.ctx.storage.deleteAll(); // 2xx = enviado; 404/410 = aparelho não existe mais
   }
