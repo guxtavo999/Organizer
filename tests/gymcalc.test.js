@@ -115,3 +115,9 @@ test('grupo de referência é o da 1ª linha preenchida (linha vazia não manda)
 test('ovo: fonte registra de onde vem o peso da unidade', () => {
   assert.match(findFood('ovo').source, /50 g/);
 });
+
+test('tabela: goma de tapioca hidratada é carboidrato com 54 a 59 g por 100 g', () => {
+  const t = findFood('tapioca');
+  assert.equal(t.group, 'carb');
+  assert.ok(t.carb >= 54 && t.carb <= 59);
+});

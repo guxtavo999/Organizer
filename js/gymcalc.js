@@ -17,6 +17,8 @@ export const FOODS = Object.freeze([
   f('batata', 'Batata inglesa cozida', 'carb', 52, 1.2, 11.9, TACO),
   f('batata-doce', 'Batata-doce cozida', 'carb', 77, 0.6, 18.4, TACO),
   f('mandioca', 'Mandioca cozida', 'carb', 125, 0.6, 30.1, TACO),
+  // Goma hidratada (a de pacote, úmida). Sem valor em tabela oficial; as marcas ficam em 55–58 g de carboidrato.
+  f('tapioca', 'Goma de tapioca hidratada', 'carb', 224, 0, 56, 'Rótulo Yoki tapioca semi-pronta (100 g)'),
   f('pao-frances', 'Pão francês', 'carb', 300, 8.0, 58.6, TACO),
   f('cuscuz', 'Cuscuz de milho cozido', 'carb', 113, 2.2, 25.3, TACO),
   f('maca', 'Maçã', 'carb', 56, 0.3, 15.2, TACO),
