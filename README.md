@@ -6,7 +6,7 @@
 
 **Sua vida organizada em um só lugar, direto na tela do celular.**
 
-Rotina, água, compromissos e treino num app leve, sem cadastro, sem anúncios e que funciona sem internet.
+Rotina, água, compromissos, treino e trocas da dieta num app leve, sem cadastro, sem anúncios e que funciona sem internet.
 
 [**Abrir o app**](https://guxtavo999.github.io/Organizer/) · [Como instalar](#como-instalar-no-iphone) · [Como funciona](#como-funciona)
 
@@ -18,12 +18,14 @@ Rotina, água, compromissos e treino num app leve, sem cadastro, sem anúncios e
     <td align="center"><img src="docs/img/02-agua.png" alt="Aba Água" width="200"></td>
     <td align="center"><img src="docs/img/03-agenda.png" alt="Aba Agenda" width="200"></td>
     <td align="center"><img src="docs/img/05-academia-dia.png" alt="Aba Academia" width="200"></td>
+    <td align="center"><img src="docs/img/08-gym-calc.png" alt="Aba Gym Calc" width="200"></td>
   </tr>
   <tr>
     <td align="center"><b>Rotina</b></td>
     <td align="center"><b>Água</b></td>
     <td align="center"><b>Agenda</b></td>
     <td align="center"><b>Academia</b></td>
+    <td align="center"><b>Gym Calc</b></td>
   </tr>
 </table>
 
@@ -33,9 +35,9 @@ Rotina, água, compromissos e treino num app leve, sem cadastro, sem anúncios e
 
 ## Por que o Organizer
 
-O dia a dia pede quatro coisas que quase todo mundo tenta controlar de cabeça: **não esquecer o que precisa fazer**, **beber água**, **lembrar dos compromissos** e **manter o treino em dia**. O Organizer junta essas quatro em um app só, com visual limpo e quase nenhum toque para usar.
+O dia a dia pede cinco coisas que quase todo mundo tenta controlar de cabeça: **não esquecer o que precisa fazer**, **beber água**, **lembrar dos compromissos**, **manter o treino em dia** e **seguir a dieta sem errar nas trocas**. O Organizer junta essas cinco em um app só, com visual limpo e quase nenhum toque para usar.
 
-- **Simples:** quatro abas, um toque para marcar. Sem menus escondidos.
+- **Simples:** cinco abas, um toque para marcar. Sem menus escondidos.
 - **Privado:** seus dados ficam só no seu aparelho. Não existe conta nem servidor guardando nada seu.
 - **Offline:** depois de instalado, abre e funciona em modo avião.
 - **Grátis e aberto:** código livre, para usar ou adaptar.
@@ -44,7 +46,7 @@ O dia a dia pede quatro coisas que quase todo mundo tenta controlar de cabeça: 
 
 ## Como funciona
 
-O app abre na última aba que você usou. A barra de baixo troca entre as quatro.
+O app abre na última aba que você usou. A barra de baixo troca entre as cinco.
 
 ### Rotina
 
@@ -110,6 +112,36 @@ Seu treino da semana, com timer de descanso.
 
 **Timer e alarme:** toque em **Descansar** e a contagem começa. Ao terminar, o app apita na tela. Se você minimizar o app, chega uma **notificação** avisando que o descanso acabou (toque em *Ativar alarme* uma vez para permitir).
 
+### Gym Calc
+
+<img src="docs/img/08-gym-calc.png" alt="Aba Gym Calc" width="260" align="right">
+
+Calculadora de trocas para seguir a dieta sem sair do plano.
+
+- Em **Tenho**, escolha o alimento e digite os gramas. Dá para **somar vários**: *120 g de arroz + 120 g de feijão*.
+- Em **Quero**, escolha o que vai comer no lugar. O resultado aparece na hora: *≈ 178 g de arroz*.
+- A troca é **por grupo**: carboidrato por carboidrato (mantém o carboidrato igual) e proteína por proteína (mantém a proteína igual). Misturou os grupos? O app avisa.
+- Embaixo do resultado aparecem o total do nutriente e as **calorias** da porção nova.
+- **Ovo** e **whey** também mostram **unidades**: *≈ 6,3 ovos* ou *≈ 2 scoops*.
+- Cerca de 30 alimentos já cozidos, como se pesa no prato: arroz, feijão, macarrão, batata, mandioca, tapioca, pão, frutas, frango, carnes, peixe, ovo, muçarela e whey Growth 80%.
+- Valores da tabela **TACO** (Unicamp). Quando ela não tem o item, de tabela oficial do IBGE ou do rótulo do produto.
+- Nada é salvo: a aba sempre abre limpa.
+
+<br clear="right">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/09-gym-calc-ovos.png" alt="Frango trocado por ovos"></td>
+    <td width="50%"><img src="docs/img/10-gym-calc-whey.png" alt="Whey trocado por frango"></td>
+  </tr>
+  <tr>
+    <td align="center">130 g de frango em ovos, com unidades</td>
+    <td align="center">2 scoops de whey em frango</td>
+  </tr>
+</table>
+
+> A conta é uma aproximação por tabela. Ela ajuda a seguir o plano da sua nutricionista, mas não substitui as orientações dela.
+
 ---
 
 ## Como instalar (no iPhone)
@@ -157,7 +189,7 @@ node tools/make-icons.mjs   # gera o logo e os ícones
 
 ```
 index.html · styles.css · manifest.webmanifest · sw.js   # app, estilo, instalação e modo offline
-js/tabs/        # uma aba por arquivo (rotina, agua, agenda, academia)
+js/tabs/        # uma aba por arquivo (rotina, agua, agenda, academia, gymcalc)
 js/             # regras de cada aba, armazenamento e fotos
 worker/         # servidor do alarme de descanso (Cloudflare Worker)
 tests/          # testes automatizados
