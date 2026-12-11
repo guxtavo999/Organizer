@@ -12,6 +12,7 @@ const ASSETS = [
   './js/routine.js',
   './js/agenda.js',
   './js/gym.js',
+  './js/gymcalc.js',
   './js/photos.js',
   './js/config.js',
   './js/push.js',
