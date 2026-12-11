@@ -504,3 +504,38 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .file-btn { display: grid; place-items: center; cursor: pointer; color: var(--text); }
 .photo-field .form-actions .btn { flex: 1; }
 .alarm-note .btn { color: var(--text); }
+
+/* ---------- Gym Calc ---------- */
+.calc { display: flex; flex-direction: column; gap: 16px; }
+.calc .btn.wide { margin-top: 0; }
+.calc-row { padding-left: 8px; }
+.calc select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+.calc .ml-input input { width: 76px; }
+.calc-target { width: 100%; }
+.calc-result {
+  margin: 4px 0 0;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.calc-result strong { display: block; color: var(--muted); font-size: 18px; font-weight: 800; }
+.calc-result.ok { background: var(--water-soft); border-color: var(--water); }
+.calc-result.ok strong { color: var(--text); font-size: 28px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.calc-result.warn { background: var(--near-soft); border-color: var(--near); }
+.calc-result.warn strong { color: var(--near); }
