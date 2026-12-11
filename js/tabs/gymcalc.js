@@ -1,4 +1,4 @@
-import { FOODS, findFood, foodsInGroup, pickTarget, calculate, formatResult, formatDetail } from '../gymcalc.js';
+import { FOODS, findFood, foodsInGroup, pickTarget, refGroup, calculate, formatResult, formatDetail } from '../gymcalc.js';
 
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
@@ -21,7 +21,7 @@ export default {
     let targetId = FOODS[0].id;
 
     function render() {
-      const group = findFood(rows[0].foodId).group;
+      const group = refGroup(rows);
       el.innerHTML = `
         <header class="page-head"><h1>Gym Calc</h1></header>
         <p class="routine-hint">Troca carboidrato por carboidrato e proteína por proteína, mantendo a mesma quantidade.</p>
@@ -44,8 +44,13 @@ export default {
       updateResult();
     }
 
-    // Só o resultado muda enquanto digita: redesenhar tudo tiraria o foco do campo.
+    // Só "Quero" e o resultado mudam enquanto digita: redesenhar tudo tiraria o foco do campo.
     function updateResult() {
+      const newTarget = pickTarget(rows, targetId);
+      if (newTarget !== targetId) {
+        targetId = newTarget;
+        el.querySelector('select[name="target"]').innerHTML = options(foodsInGroup(refGroup(rows)), targetId);
+      }
       const box = el.querySelector('.calc-result');
       const strong = box.querySelector('strong');
       const span = box.querySelector('span');
@@ -66,7 +71,7 @@ export default {
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.dataset.act === 'add') {
-        rows.push({ foodId: foodsInGroup(findFood(rows[0].foodId).group)[0].id, grams: '' });
+        rows.push({ foodId: foodsInGroup(refGroup(rows))[0].id, grams: '' });
         render();
         el.querySelectorAll('input[name="grams"]')[rows.length - 1]?.focus();
       }

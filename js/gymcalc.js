@@ -34,8 +34,7 @@ export const FOODS = Object.freeze([
   f('alcatra', 'Alcatra grelhada', 'prot', 241, 31.9, 0, TACO),
   f('merluza', 'Peixe (merluza) assado', 'prot', 122, 26.6, 0, TACO),
   f('lombo', 'Lombo suíno assado', 'prot', 210, 35.7, 0, TACO),
-  // Unidade: ovo médio cozido sem casca, ~50 g (referência comum; a TACO não traz peso da unidade).
-  f('ovo', 'Ovo cozido (unid. ≈ 50 g)', 'prot', 146, 13.3, 0.6, TACO, { one: 'ovo', many: 'ovos', grams: 50 }),
+  f('ovo', 'Ovo cozido (unid. ≈ 50 g)', 'prot', 146, 13.3, 0.6, `${TACO} (nutrientes); unidade de 50 g: peso médio usual, não verificado em tabela`, { one: 'ovo', many: 'ovos', grams: 50 }),
   f('mucarela', 'Muçarela', 'prot', 330, 22.6, 3.0, TACO),
   // Rótulo: 30 g = 24 g proteína, ~3 g carboidrato, ~124 kcal (varia um pouco por sabor).
   f('whey', 'Whey Growth 80% (scoop 30 g)', 'prot', 413, 80, 10, 'Rótulo Growth Concentrado 80%', { one: 'scoop', many: 'scoops', grams: 30 }),
@@ -58,8 +57,15 @@ export function parseGrams(text) {
   return g >= MIN_GRAMS && g <= MAX_GRAMS ? g : null;
 }
 
+// Grupo que manda na troca: o da 1ª linha preenchida. Linha só com alimento escolhido
+// (sem gramas) não conta, senão a linha vazia do início prenderia o grupo.
+export function refGroup(rows) {
+  const filled = rows.find(r => findFood(r.foodId) && parseGrams(r.grams) !== null);
+  return findFood((filled ?? rows[0])?.foodId)?.group;
+}
+
 export function pickTarget(rows, targetId) {
-  const group = findFood(rows[0]?.foodId)?.group;
+  const group = refGroup(rows);
   if (!group || findFood(targetId)?.group === group) return targetId;
   return foodsInGroup(group)[0].id;
 }

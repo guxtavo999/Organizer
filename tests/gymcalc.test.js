@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FOODS, findFood, foodsInGroup, parseGrams, pickTarget, calculate, formatResult, formatDetail } from '../js/gymcalc.js';
+import { FOODS, findFood, foodsInGroup, parseGrams, pickTarget, refGroup, calculate, formatResult, formatDetail } from '../js/gymcalc.js';
 
 const row = (foodId, grams) => ({ foodId, grams: String(grams) });
 
@@ -101,4 +101,17 @@ test('formatResult em gramas e em unidades', () => {
 test('formatDetail mostra o nutriente do grupo e as kcal', () => {
   assert.equal(formatDetail({ amount: 50, kcal: 228 }, 'carb'), '50 g de carboidrato · 228 kcal');
   assert.equal(formatDetail({ amount: 38.4, kcal: 190 }, 'prot'), '38,4 g de proteína · 190 kcal');
+});
+
+test('grupo de referência é o da 1ª linha preenchida (linha vazia não manda)', () => {
+  assert.equal(refGroup([row('arroz', ''), row('frango-grelhado', 100)]), 'prot');
+  assert.equal(refGroup([row('arroz', ''), row('frango-grelhado', '')]), 'carb');
+  assert.equal(pickTarget([row('arroz', ''), row('frango-grelhado', 100)], 'arroz'), foodsInGroup('prot')[0].id);
+  const r = calculate([row('arroz', ''), row('frango-grelhado', 100)], 'frango-grelhado');
+  assert.equal(r.status, 'ok');
+  assert.equal(r.grams, 100);
+});
+
+test('ovo: fonte registra de onde vem o peso da unidade', () => {
+  assert.match(findFood('ovo').source, /50 g/);
 });
