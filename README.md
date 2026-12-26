@@ -210,3 +210,21 @@ Uma tarefa agendada do Windows baixa as atualizações do GitHub a cada 5 minuto
 - Desativar: `powershell -ExecutionPolicy Bypass -File tools\install-sync.ps1 -Uninstall`
 
 Se houver alterações locais não enviadas, a atualização é pulada e nada é sobrescrito.
+
+#### Destravar um computador que parou de atualizar
+
+Em 25/12/2026 o histórico do repositório foi refeito, e a versão antiga do script passou a achar que
+havia commits não enviados. Em cada computador que parou, abra o PowerShell (em qualquer pasta), cole e
+aperte Enter:
+
+```powershell
+$s = ((Get-ScheduledTask app-pessoal-auto-sync).Actions[0].Arguments -split '"')[1]
+$r = Split-Path (Split-Path $s)
+git -C $r fetch origin
+git -C $r show origin/main:tools/sync.ps1 | Set-Content "$env:TEMP\sync.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\sync.ps1" -Repo $r
+```
+
+Se aparecer `Atualizado`, `branch trocada` ou `Ja esta atualizado`, está resolvido e a tarefa agendada volta a
+funcionar sozinha. Se aparecer `AVISO`, há trabalho que só existe naquele computador: nada foi alterado, e a
+própria mensagem diz o que fazer. Não use `git push --force`, que traria o histórico antigo de volta.
