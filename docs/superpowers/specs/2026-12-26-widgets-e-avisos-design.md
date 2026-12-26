@@ -1,6 +1,6 @@
 # Widgets e avisos da Agenda (design)
 
-Data: 2026-12-26 · Situação: aguardando aprovação
+Data: 2026-12-26 · Situação: aprovado pelo usuário em 2026-12-26, com os nomes das tarefas na tela de bloqueio
 
 ## Intenção
 
@@ -53,6 +53,8 @@ Marcar as tarefas da Rotina e os copos de Água sem abrir o Organizer, e não es
 - Avisos no dia, "na semana" e a 3 dias. "Na semana" foi lido como 7 dias antes, dito ao usuário e não corrigido até aqui.
 - Os dados podem ficar num servidor só para isso.
 - Tudo pelo Scriptable.
+- Nomes das tarefas aparecem na tela de bloqueio.
+- Construir tudo sem novas aprovações. Por isso o teste no iPhone (etapa 1) acontece com o widget pronto, e não antes dele.
 
 ## Como fica
 
@@ -77,9 +79,8 @@ Ter 29  09:00  Reunião
 
 ### Tela de bloqueio
 
-- Rotina: "2 de 5". Água: "1,82 / 4 L". Agenda: o próximo compromisso.
-- O nome das tarefas não aparece, para não expor os remédios.
-- Marcar pela tela de bloqueio **não está garantido**: a documentação do Scriptable não confirma. A primeira etapa testa isso no iPhone. Se funcionar, a versão retangular da Água ganha um botão que marca o próximo copo e a da Rotina, um que marca a próxima tarefa, chamada só de "Próxima". Se não, fica o resumo.
+- Rotina: "2 de 5" e o nome das próximas tarefas (o usuário aceitou expor os nomes). Água: "1,82 / 4 L". Agenda: o próximo compromisso.
+- Marcar pela tela de bloqueio **não está garantido**: a documentação do Scriptable não confirma. A primeira etapa testa isso no iPhone. Se funcionar, a versão retangular da Água ganha um botão que marca o próximo copo e, na da Rotina, tocar no nome da tarefa a marca. Se não, fica o resumo.
 
 ### Avisos da Agenda
 
@@ -170,7 +171,6 @@ O servidor é publicado antes do app. Publicar exige acesso à conta Cloudflare 
 ## Decisões do Claude (podem mudar)
 
 - Horários dos avisos: 09:00 para 7 e 3 dias, 08:00 no dia.
-- Nomes das tarefas fora da tela de bloqueio.
 - Botão Widgets no fim da aba Rotina.
 - Marcações guardadas por 30 dias e limpeza após 90 dias sem uso, sem cortar avisos pendentes.
 - Avisos com botão próprio para ligar, e desconectar só com internet.
