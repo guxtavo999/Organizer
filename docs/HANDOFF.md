@@ -8,7 +8,7 @@ n> Atualização 2026-12-01: aba **Academia** e servidor do alarme — ver `docs
 - Abas: **Rotina** (placeholder "Em breve") e **Água** (6 botões: 3×910 ml, 3×1 L; boneco enche até a meta de 4 L; acima da meta o número continua contando; zera à meia-noite).
 - Design: `docs/superpowers/specs/2026-11-15-app-pessoal-base-design.md`
 - Plano executado: `docs/superpowers/plans/2026-11-15-app-pessoal-base.md`
-- Testes: `node --test tests/` (21/21). Servidor local: `node tools/serve.mjs`.
+- Testes: `npm test` (21/21). Servidor local: `node tools/serve.mjs`.
 
 ## Próximos passos
 

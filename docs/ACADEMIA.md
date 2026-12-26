@@ -24,7 +24,7 @@ O alarme só funciona com o app aberto **pela Tela de Início** (iOS 16.4+): abr
 
 ## Verificação feita
 
-- Testes: `node --test tests/` (103).
+- Testes: `npm test` (103).
 - Navegador (Chrome headless): criar exercício com foto grande (3000×2000 → 800×533, 7 KB), marcar, timer, persistência após recarregar.
 - Push real de ponta a ponta no Chrome: assinatura com nossa chave VAPID → Worker agenda → FCM aceita → service worker mostra "Descanso acabou".
 - **Não testado:** entrega pela Apple num iPhone real (mesmo protocolo; teste no aparelho).

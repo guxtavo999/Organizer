@@ -180,7 +180,7 @@ Nada sai do seu aparelho. Textos e marcações ficam no armazenamento do navegad
 O app é HTML, CSS e JavaScript puros, sem etapa de build.
 
 ```bash
-node --test tests/          # roda os testes
+npm test                    # roda os testes
 node tools/serve.mjs        # servidor local em http://localhost:8080/
 node tools/make-icons.mjs   # gera o logo e os ícones
 ```
