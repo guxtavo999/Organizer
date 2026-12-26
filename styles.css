@@ -545,3 +545,26 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .calc-result.ok strong { color: var(--text); font-size: 28px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .calc-result.warn { background: var(--near-soft); border-color: var(--near); }
 .calc-result.warn strong { color: var(--near); }
+
+/* ---------- Widgets ---------- */
+.link-btn {
+  display: block;
+  min-height: 44px;
+  margin: 20px auto 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.steps { display: flex; flex-direction: column; gap: 18px; margin: 0; padding-left: 22px; }
+.steps li { padding-left: 4px; font-size: 16px; line-height: 1.45; }
+.steps .btn { display: block; margin-top: 10px; }
+.widgets-status { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--water-soft); color: var(--water-deep); font-size: 14px; font-weight: 600; }
+.widgets-status[hidden] { display: none; }
+.widgets-status.bad { background: var(--late-soft); color: var(--late); }
+.widgets-actions { margin-top: 24px; }

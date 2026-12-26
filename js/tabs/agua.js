@@ -1,6 +1,7 @@
 import { todayKey, msUntilMidnight } from '../date.js';
 import { MAX_CUPS, MAX_ML, MIN_GOAL_ML, MAX_GOAL_ML, totalMl, fillRatio, formatLiters, formatProgress, cupLabel, validateCups, parseGoal, newCupId } from '../water.js';
 import { loadDay, saveDay, loadCups, saveCups, loadGoal, saveGoal } from '../storage.js';
+import { MARKS_EVENT } from '../cloud.js';
 
 const TOP = 6;      // topo da cabeça no SVG
 const BOTTOM = 212; // sola dos pés no SVG
@@ -186,6 +187,12 @@ export default {
       schedule();
     }
 
+    // Marcação feita no widget.
+    function onMarks() {
+      marks = loadDay(key);
+      if (mode === 'list') renderList();
+    }
+
     function onVisible() {
       if (document.visibilityState === 'visible') refresh();
     }
@@ -198,6 +205,7 @@ export default {
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
+    window.addEventListener(MARKS_EVENT, onMarks);
 
     renderList();
     schedule();
@@ -210,6 +218,7 @@ export default {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('pageshow', refresh);
       window.removeEventListener('focus', refresh);
+      window.removeEventListener(MARKS_EVENT, onMarks);
     };
   },
 };

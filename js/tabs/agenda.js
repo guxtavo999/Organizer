@@ -1,6 +1,8 @@
 import { todayKey, msUntilMidnight } from '../date.js';
 import { colorFor, upcoming, validate, formatDay, newId } from '../agenda.js';
 import { loadAgenda, saveAgenda } from '../storage.js';
+import { pushSupported, enableAlarm } from '../push.js';
+import { cloud } from '../cloud.js';
 
 export default {
   id: 'agenda',
@@ -13,12 +15,61 @@ export default {
     let editingId = null;
     let saveFailed = false;
     let timer = null;
+    let alerts = pushSupported() ? null : 'indisponivel'; // null = ainda conferindo | 'ligado' | 'desligado' | 'negado' | 'indisponivel'
+    let alertsProblem = '';
+    let closed = false;
+
+    // ---------- avisos ----------
+    async function refreshAlerts() {
+      if (!pushSupported()) return;
+      const active = await cloud.alertsActive();
+      if (closed) return;
+      const next = active ? 'ligado' : Notification.permission === 'denied' ? 'negado' : 'desligado';
+      if (next === alerts) return;
+      alerts = next;
+      if (mode === 'list') renderList();
+    }
+
+    async function turnAlerts(on) {
+      alertsProblem = '';
+      if (on) {
+        const result = await enableAlarm(cloud.needsNewSubscription());
+        if (result === 'ok') cloud.setAlerts(true);
+        else if (result === 'erro') alertsProblem = 'Não deu para ativar. Confira a internet e tente de novo.';
+      } else {
+        cloud.setAlerts(false);
+      }
+      const sent = cloud.connected() ? await cloud.sync() : 'ok';
+      if (sent !== 'ok' && !alertsProblem) {
+        alertsProblem = on ? 'Os avisos serão agendados quando o servidor responder. Abra o app com internet.'
+          : 'Sem resposta do servidor. Um aviso ainda pode chegar até o app abrir com internet.';
+      }
+      if (closed) return;
+      alerts = null;
+      await refreshAlerts();
+    }
+
+    const ALERT_TEXTS = {
+      ligado: ['Avisos ligados: 7 dias antes, 3 dias antes e no dia.', 'alerts-off', 'Desligar'],
+      desligado: ['Receba um aviso 7 dias antes, 3 dias antes e no dia.', 'alerts-on', 'Ativar avisos'],
+      negado: ['Notificações bloqueadas. Libere em Ajustes › Notificações › Organizer para receber os avisos.'],
+      indisponivel: ['Para receber avisos dos compromissos, abra o app pelo ícone da Tela de Início.'],
+    };
+
+    // Só textos fixos daqui: nada digitado pelo usuário entra neste HTML.
+    function alertsNote() {
+      if (!alerts) return '';
+      const [text, act, label] = ALERT_TEXTS[alerts];
+      const button = act ? `<button type="button" class="btn" data-act="${act}">${label}</button>` : '';
+      return `<div class="alarm-note"><span>${alertsProblem || text}</span>${button}</div>`;
+    }
 
     function renderList() {
       mode = 'list';
       el.innerHTML = `
         <header class="page-head"><h1>Agenda</h1><button type="button" class="btn primary" data-act="new">+ Novo</button></header>
         <p class="save-error" role="alert" ${saveFailed ? '' : 'hidden'}>Não foi possível salvar neste aparelho. O compromisso pode se perder ao fechar o app.</p>
+        ${alertsNote()}
         <section class="appts"></section>`;
       const box = el.querySelector('.appts');
       if (items.length === 0) {
@@ -76,6 +127,11 @@ export default {
       if (!btn) return;
       if (btn.dataset.act === 'new') return renderForm(null);
       if (btn.dataset.act === 'cancel') return renderList();
+      if (btn.dataset.act === 'alerts-on' || btn.dataset.act === 'alerts-off') {
+        btn.disabled = true;
+        turnAlerts(btn.dataset.act === 'alerts-on');
+        return;
+      }
       if (btn.dataset.act === 'delete') {
         if (!confirm('Excluir este compromisso?')) return;
         items = items.filter(i => i.id !== editingId);
@@ -125,6 +181,7 @@ export default {
       items = upcoming(items);
       if (mode === 'list') renderList();
       schedule();
+      refreshAlerts();
     }
 
     function onVisible() {
@@ -137,8 +194,10 @@ export default {
 
     renderList();
     schedule();
+    refreshAlerts();
 
     return () => {
+      closed = true;
       clearTimeout(timer);
       el.removeEventListener('click', onClick);
       el.removeEventListener('submit', onSubmit);

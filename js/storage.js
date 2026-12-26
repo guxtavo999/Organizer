@@ -24,6 +24,83 @@ function write(key, value, store) {
   }
 }
 
+function remove(key, store) {
+  try { (store ?? defaultStore())?.removeItem(PREFIX + key); } catch { /* sem armazenamento */ }
+}
+
+// ---------- Widgets e avisos (js/cloud.js) ----------
+// 'nuvem:pendentes' = marcações ainda não enviadas: { rotina|agua: { dia: { id: { on, at } } } }.
+// Só existe enquanto há uma chave ('nuvem:chave'); sem ela o app funciona como se nada disto existisse.
+const listeners = new Set();
+
+// Chamado depois de cada gravação que interessa aos widgets. Devolve a função que cancela.
+export function onLocalChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function changed(ok) {
+  if (ok) for (const fn of listeners) fn();
+  return ok;
+}
+
+export const loadCloudKey = store => read('nuvem:chave', store);
+export const saveCloudKey = (key, store) => write('nuvem:chave', key, store);
+export const loadAlertsOn = store => read('nuvem:avisos', store) === '1';
+export const saveAlertsOn = (on, store) => write('nuvem:avisos', on ? '1' : '0', store);
+export const loadDeadEndpoint = store => read('nuvem:inscricao-morta', store);
+export const saveDeadEndpoint = (endpoint, store) => write('nuvem:inscricao-morta', endpoint, store);
+
+export function clearCloud(store) {
+  for (const key of ['chave', 'avisos', 'inscricao-morta', 'pendentes']) remove('nuvem:' + key, store);
+}
+
+export function loadPending(store) {
+  try {
+    const data = JSON.parse(read('nuvem:pendentes', store));
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+  } catch { /* dado corrompido */ }
+  return {};
+}
+
+export const savePending = (pending, store) => write('nuvem:pendentes', JSON.stringify(pending), store);
+
+// Registra o que mudou entre as marcações antigas e as novas de um dia.
+export function recordMarks(kind, day, before, after, at, store) {
+  if (!loadCloudKey(store)) return;
+  const pending = loadPending(store);
+  const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(id => (before[id] === true) !== (after[id] === true));
+  if (ids.length === 0) return;
+  const slot = ((pending[kind] ??= {})[day] ??= {});
+  for (const id of ids) slot[id] = { on: after[id] === true, at };
+  savePending(pending, store);
+}
+
+function saveMarks(kind, day, before, after, store) {
+  const ok = write(`${kind}:${day}`, JSON.stringify(after), store);
+  if (ok) recordMarks(kind, day, before, after, Date.now(), store);
+  return changed(ok);
+}
+
+// Marcações vindas do servidor: grava sem registrar como pendente. Devolve true se algo mudou.
+export function applyRemoteMarks(marks, store) {
+  const pending = loadPending(store);
+  let any = false;
+  for (const [kind, load] of [['rotina', loadRoutineDay], ['agua', loadDay]]) {
+    for (const [day, ids] of Object.entries(marks?.[kind] ?? {})) {
+      const local = load(day, store);
+      const next = { ...local };
+      for (const [id, { on, at }] of Object.entries(ids)) {
+        if (pending[kind]?.[day]?.[id]?.at > at) continue; // a daqui é mais nova e ainda vai subir
+        if (on) next[id] = true; else delete next[id];
+      }
+      if (Object.keys(next).length === Object.keys(local).length && Object.keys(next).every(id => local[id])) continue;
+      if (write(`${kind}:${day}`, JSON.stringify(next), store)) any = true;
+    }
+  }
+  return any;
+}
+
 // Água: marcações do dia por id do copo ({ id: true }).
 // Formato antigo (lista de 6 true/false por posição) é convertido para os ids c1..c6.
 export function loadDay(key, store) {
@@ -44,7 +121,7 @@ export function loadDay(key, store) {
 export function saveDay(key, marks, store) {
   const clean = {};
   for (const [id, v] of Object.entries(marks)) if (id !== '' && v === true) clean[id] = true;
-  return write('agua:' + key, JSON.stringify(clean), store);
+  return saveMarks('agua', key, loadDay(key, store), clean, store);
 }
 
 // Lista de copos da Água, editável pelo app. Sem nada salvo (ou dado ruim) = lista padrão.
@@ -62,7 +139,7 @@ export function loadCups(store) {
 }
 
 export function saveCups(cups, store) {
-  return write('agua:copos', JSON.stringify(cups.filter(isValidCup).map(cleanCup)), store);
+  return changed(write('agua:copos', JSON.stringify(cups.filter(isValidCup).map(cleanCup)), store));
 }
 
 // Meta diária da Água em ml. Sem nada salvo (ou dado ruim) = 4 L.
@@ -76,7 +153,7 @@ export function loadGoal(store) {
 
 export function saveGoal(ml, store) {
   if (!isValidGoal(ml)) return false;
-  return write('agua:meta', JSON.stringify(ml), store);
+  return changed(write('agua:meta', JSON.stringify(ml), store));
 }
 
 // Rotina: marcações guardadas por id da tarefa ({ id: true }), não por posição.
@@ -97,7 +174,7 @@ export function loadRoutineDay(key, store) {
 export function saveRoutineDay(key, marks, store) {
   const clean = {};
   for (const [id, v] of Object.entries(marks)) if (ID_OK(id) && v === true) clean[id] = true;
-  return write('rotina:' + key, JSON.stringify(clean), store);
+  return saveMarks('rotina', key, loadRoutineDay(key, store), clean, store);
 }
 
 // Lista de tarefas da Rotina, editável pelo app. Sem nada salvo = lista padrão.
@@ -115,7 +192,7 @@ export function loadRoutineTasks(store) {
 }
 
 export function saveRoutineTasks(tasks, store) {
-  return write('rotina:tarefas', JSON.stringify(tasks.filter(isValidTask).map(cleanTask)), store);
+  return changed(write('rotina:tarefas', JSON.stringify(tasks.filter(isValidTask).map(cleanTask)), store));
 }
 
 // Agenda: lista única de compromissos; itens inválidos são descartados um a um.
@@ -130,7 +207,7 @@ export function loadAgenda(store) {
 }
 
 export function saveAgenda(items, store) {
-  return write('agenda', JSON.stringify(items.filter(isValidItem).map(cleanItem)), store);
+  return changed(write('agenda', JSON.stringify(items.filter(isValidItem).map(cleanItem)), store));
 }
 
 // Academia: exercícios por dia da semana ('0'..'6' = Date.getDay()); itens inválidos são descartados um a um.

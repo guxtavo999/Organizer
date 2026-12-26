@@ -1,6 +1,8 @@
 import { todayKey } from '../date.js';
 import { isOverdue, msUntilNextEvent, validateTask, move, newTaskId } from '../routine.js';
 import { loadRoutineDay, saveRoutineDay, loadRoutineTasks, saveRoutineTasks } from '../storage.js';
+import { createWidgetsScreen } from '../widgets-screen.js';
+import { MARKS_EVENT } from '../cloud.js';
 
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
 const UP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -29,10 +31,11 @@ export default {
     let key = todayKey();
     let marks = loadRoutineDay(key);
     let tasks = loadRoutineTasks();
-    let mode = 'list'; // 'list' (marcar) | 'edit' (organizar) | 'form' (criar/editar uma)
+    let mode = 'list'; // 'list' (marcar) | 'edit' (organizar) | 'form' (criar/editar uma) | 'widgets' (conectar)
     let editingId = null;
     let saveFailed = false;
     let timer = null;
+    const widgets = createWidgetsScreen();
 
     const saveErrorHtml = () => `<p class="save-error" role="alert" ${saveFailed ? '' : 'hidden'}>Não foi possível salvar neste aparelho. A alteração pode se perder ao fechar o app.</p>`;
 
@@ -42,7 +45,8 @@ export default {
         <header class="page-head"><h1>Rotina</h1><button type="button" class="btn" data-act="edit">Editar</button></header>
         <p class="routine-count" aria-live="polite"></p>
         ${saveErrorHtml()}
-        <section class="tasks"></section>`;
+        <section class="tasks"></section>
+        <button type="button" class="link-btn" data-act="widgets">Widgets no iPhone</button>`;
       const box = el.querySelector('.tasks');
       if (tasks.length === 0) {
         box.innerHTML = '<div class="empty-inline"><p class="empty-title">Nenhuma tarefa</p><p class="empty-text">Toque em Editar para montar sua rotina.</p></div>';
@@ -140,6 +144,12 @@ export default {
       form.elements.text.value = task ? task.text : '';
     }
 
+    function renderWidgets() {
+      mode = 'widgets';
+      widgets.open(el, renderList);
+      window.scrollTo(0, 0);
+    }
+
     function persistTasks() {
       saveFailed = !saveRoutineTasks(tasks);
       schedule();
@@ -150,6 +160,8 @@ export default {
       if (!btn) return;
       const act = btn.dataset.act;
       const id = btn.dataset.id;
+      if (mode === 'widgets') return widgets.onAction(act);
+      if (act === 'widgets') return renderWidgets();
       if (act === 'edit') return renderEdit();
       if (act === 'done') return renderList();
       if (act === 'new') return renderForm(null);
@@ -228,6 +240,13 @@ export default {
       schedule();
     }
 
+    // Marcação feita no widget.
+    function onMarks() {
+      marks = loadRoutineDay(key);
+      if (mode === 'list') renderList();
+      schedule();
+    }
+
     function onVisible() {
       if (document.visibilityState === 'visible') refresh();
     }
@@ -235,18 +254,21 @@ export default {
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
+    window.addEventListener(MARKS_EVENT, onMarks);
 
     renderList();
     schedule();
 
     return () => {
       clearTimeout(timer);
+      widgets.close();
       el.removeEventListener('click', onClick);
       el.removeEventListener('submit', onSubmit);
       el.removeEventListener('touchstart', onTouch, { passive: true });
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('pageshow', refresh);
       window.removeEventListener('focus', refresh);
+      window.removeEventListener(MARKS_EVENT, onMarks);
     };
   },
 };
