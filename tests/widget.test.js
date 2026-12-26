@@ -89,6 +89,14 @@ test('Rotina pequena com muitas tarefas: pendentes primeiro, na ordem do app, e 
   assert.match(text, /\+2 tarefas/);
 });
 
+test('Rotina completa diz que está tudo feito e ainda deixa desmarcar', async () => {
+  const state = STATE();
+  state.marks.rotina = { t1: true, t2: true, t3: true, t4: true, t5: true };
+  const { widget, text } = await run({ state });
+  assert.match(text, /Tudo feito hoje/);
+  assert.equal(widget.actions.length, 5);
+});
+
 test('Água: um toque por copo, total diante da meta e nada além disso', async () => {
   for (const family of ['small', 'medium', 'large']) {
     const { widget, text } = await run({ param: 'agua', family });

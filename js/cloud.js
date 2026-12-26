@@ -12,6 +12,7 @@ import {
 
 const SEND_DELAY_MS = 800;
 const KEEP_MS = 30 * 86400000;
+const TIMEOUT_MS = 20000;
 const KEEPALIVE_MAX = 60000; // o navegador recusa keepalive acima de 64 KB
 
 function newKey() {
@@ -36,6 +37,7 @@ function prune(pending, sent, now) {
 export function createCloud({ store, fetch: send, now = Date.now, getSubscription, onMarks }) {
   let running = null;
   let again = false;
+  let closing = false; // desconectando: um envio agora recriaria os dados no servidor
   let timer = null;
 
   const connected = () => Boolean(loadCloudKey(store));
@@ -46,6 +48,7 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + loadCloudKey(store) },
       body: text,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       keepalive: text.length < KEEPALIVE_MAX,
     });
   }
@@ -66,6 +69,7 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
     if (!key) return 'desconectado';
     savePending(prune(loadPending(store), null, now()), store);
     const sent = loadPending(store);
+    const alerts = loadAlertsOn(store);
     const subscription = await getSubscription();
     let res;
     let reply;
@@ -76,7 +80,7 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
         goal: loadGoal(store),
         agenda: loadAgenda(store),
         tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        alerts: loadAlertsOn(store),
+        alerts,
         subscription,
         marks: sent,
       });
@@ -87,7 +91,7 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
     }
     if (loadCloudKey(store) !== key) return 'desconectado';
     savePending(prune(loadPending(store), sent, now()), store);
-    if (reply.alerts === false && loadAlertsOn(store) && subscription) {
+    if (alerts && reply.alerts === false && subscription) {
       // O servidor descobriu que esta inscrição não existe mais: a Agenda volta a mostrar "Ativar avisos".
       saveAlertsOn(false, store);
       saveDeadEndpoint(subscription.endpoint, store);
@@ -99,6 +103,7 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
   // Um envio por vez. Pedido durante um envio vira mais uma rodada, para levar o que mudou no meio.
   function sync() {
     clearTimeout(timer);
+    if (closing) return Promise.resolve('desconectado');
     if (running) {
       again = true;
       return running;
@@ -108,14 +113,14 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
       do {
         again = false;
         result = await syncOnce();
-      } while (again && result === 'ok');
+      } while (again);
       return result;
     })().finally(() => { running = null; });
     return running;
   }
 
   function schedule() {
-    if (!connected()) return;
+    if (!connected() || closing) return;
     clearTimeout(timer);
     timer = setTimeout(sync, SEND_DELAY_MS);
   }
@@ -123,16 +128,18 @@ export function createCloud({ store, fetch: send, now = Date.now, getSubscriptio
   // Só esquece a chave depois que o servidor confirmou que apagou: sem ela não daria mais para apagar.
   async function disconnect() {
     clearTimeout(timer);
-    if (running) await running;
-    if (!connected()) return 'ok';
+    closing = true;
     try {
+      if (running) await running;
+      if (!connected()) return 'ok';
       if (!(await post('/disconnect', {})).ok) return 'erro';
+      clearCloud(store);
+      return 'ok';
     } catch {
       return 'sem-internet';
+    } finally {
+      closing = false;
     }
-    clearTimeout(timer);
-    clearCloud(store);
-    return 'ok';
   }
 
   function setAlerts(on) {

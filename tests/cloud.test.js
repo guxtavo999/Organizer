@@ -170,3 +170,41 @@ test('erro do servidor mantém as marcações pendentes', async () => {
   assert.equal(await cloud.sync(), 'erro');
   assert.equal(loadPending(store).agua[DAY].c1.on, true);
 });
+
+test('ativar avisos durante um envio não desliga os avisos', async () => {
+  const { net, cloud } = setup({ sub: SUB });
+  cloud.connect();
+  net.before = () => { net.before = null; cloud.setAlerts(true); };
+  await cloud.sync();
+  assert.equal(await cloud.alertsActive(), true);
+  assert.equal(cloud.needsNewSubscription(), false);
+  await cloud.sync();
+  assert.equal(net.data.alerts, true);
+});
+
+test('envio pedido durante um que falhou acontece mesmo assim', async () => {
+  const { net, cloud } = setup();
+  cloud.connect();
+  net.online = false;
+  const first = cloud.sync();
+  const second = cloud.sync();
+  await Promise.all([first, second]);
+  assert.equal(net.calls.length, 2);
+});
+
+test('nada é enviado enquanto desconecta; se falhar, volta ao normal', async () => {
+  const { net, cloud } = setup();
+  cloud.connect();
+  await cloud.sync();
+  const before = net.calls.length;
+  const closing = cloud.disconnect();
+  assert.equal(await cloud.sync(), 'desconectado');
+  assert.equal(await closing, 'ok');
+  assert.equal(net.calls.length, before + 1);
+  assert.equal(net.data, null);
+  cloud.connect();
+  net.online = false;
+  assert.equal(await cloud.disconnect(), 'sem-internet');
+  net.online = true;
+  assert.equal(await cloud.sync(), 'ok');
+});

@@ -179,7 +179,7 @@ function drawRotina(w, state, family, now, note) {
   const { tasks } = state;
   const marks = state.marks.rotina;
   const done = tasks.filter(t => marks[t.id]).length;
-  header(w, 'Rotina', tasks.length ? `${done} de ${tasks.length}` : '', note);
+  header(w, 'Rotina', tasks.length === 0 ? '' : done === tasks.length ? 'Tudo feito hoje' : `${done} de ${tasks.length}`, note);
   if (tasks.length === 0) return label(w, 'Nenhuma tarefa', 13, C.muted);
 
   const twoColumns = family === 'medium' && tasks.length > 4;

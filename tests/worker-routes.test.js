@@ -144,3 +144,19 @@ test('aviso atrasado mais de 12 horas é descartado sem enviar', async t => {
   assert.equal(calls.length, 0);
   assert.deepEqual(object.map.get('data').queue.map(r => r.kind), ['d0']);
 });
+
+test('aviso cancelado enquanto outro era enviado não sai', async t => {
+  t.after(() => mock.restoreAll());
+  const { env, objects } = fakeEnv();
+  await call(env, '/sync', syncBody(), { origin: ORIGIN });
+  const object = [...objects.values()].find(o => o.map.size > 0);
+  for (const r of object.map.get('data').queue) r.at = Date.now() - 1000;
+  let sent = 0;
+  mock.method(globalThis, 'fetch', async () => {
+    sent++;
+    await call(env, '/sync', syncBody({ agenda: [], subscription: null }), { origin: ORIGIN });
+    return new Response(null, { status: 201 });
+  });
+  await object.alarm();
+  assert.equal(sent, 1);
+});

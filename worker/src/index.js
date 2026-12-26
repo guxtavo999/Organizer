@@ -69,6 +69,7 @@ export class Organizer extends DurableObject {
     if (!data) return;
     if (expired(data, Date.now())) return this.disconnect();
     for (const r of dueReminders(data, Date.now())) {
+      if (!data.queue.some(q => q.key === r.key)) continue; // cancelado enquanto outro era enviado
       let status = 0;
       if (Date.now() - r.at < REMINDER_TTL * 1000) {
         const { endpoint, keys } = data.subscription;
