@@ -110,7 +110,7 @@ Seu treino da semana, com timer de descanso.
   </tr>
 </table>
 
-**Timer e alarme:** toque em **Descansar** e a contagem começa. Ao terminar, o app apita na tela. Se você minimizar o app, chega uma **notificação** avisando que o descanso acabou (toque em *Ativar alarme* uma vez para permitir).
+**Timer e alarme:** toque em **Descansar** e a contagem começa. A faixa do descanso acompanha você em todas as abas e, ao terminar, o app apita na tela. Se você minimizar o app, chega uma **notificação** avisando que o descanso acabou (toque em *Ativar alarme* uma vez para permitir).
 
 ### Gym Calc
 

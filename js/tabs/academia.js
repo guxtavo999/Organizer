@@ -1,11 +1,10 @@
 import { todayKey } from '../date.js';
-import { GYM_DAYS, DEFAULT_REST, validateExercise, formatClock, restRemaining, newExerciseId } from '../gym.js';
-import { loadGym, saveGym, loadGymDone, saveGymDone, loadRest, saveRest } from '../storage.js';
+import { GYM_DAYS, DEFAULT_REST, validateExercise, formatClock, newExerciseId } from '../gym.js';
+import { loadGym, saveGym, loadGymDone, saveGymDone } from '../storage.js';
 import { shrinkImage, putPhoto, getPhoto, deletePhoto } from '../photos.js';
-import { pushSupported, alarmEnabled, enableAlarm, scheduleRest, cancelRest } from '../push.js';
+import { pushSupported, alarmEnabled, enableAlarm } from '../push.js';
 
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
-const STALE_REST_MS = 10 * 60 * 1000; // descanso que acabou há mais que isso nem é mostrado ao reabrir
 
 function h(tag, className, text) {
   const node = document.createElement(tag);
@@ -22,26 +21,20 @@ export default {
   label: 'Academia',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 
-  mount(el) {
+  mount(el, { rest }) {
     let key = todayKey();
     let gym = loadGym();
     let done = loadGymDone(key);
-    let rest = loadRest();
-    if (rest && Date.now() - rest.endAt > STALE_REST_MS) { rest = null; saveRest(null); }
     let view = 'days'; // 'days' | 'day' | 'form'
     let day = new Date().getDay();
     let editingId = null;
     let draftPhoto; // undefined = manter | Blob = nova | null = remover
     let notice = ''; // aviso de falha ao salvar
     let alarm = pushSupported() ? 'desligado' : 'indisponivel'; // 'ligado' | 'desligado' | 'negado' | 'indisponivel'
-    let ticker = null;
-    let audio = null;
-    let wakeLock = null;
     const urls = new Map(); // id do exercício → object URL da foto
     let previewUrl = null;
 
-    el.innerHTML = '<div class="rest-bar" hidden></div><div class="gym-screen"></div>';
-    const bar = el.querySelector('.rest-bar');
+    el.innerHTML = '<div class="gym-screen"></div>';
     const screen = el.querySelector('.gym-screen');
 
     // ---------- fotos ----------
@@ -64,97 +57,7 @@ export default {
       box.hidden = false;
     }
 
-    // ---------- som, tela acesa ----------
-    function unlockAudio() {
-      try {
-        audio ??= new (globalThis.AudioContext ?? globalThis.webkitAudioContext)();
-        if (audio.state === 'suspended') audio.resume();
-      } catch { /* sem áudio */ }
-    }
-
-    function beep() {
-      try {
-        if (!audio) return;
-        for (let i = 0; i < 3; i++) {
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          osc.frequency.value = 880;
-          gain.gain.value = 0.25;
-          osc.connect(gain).connect(audio.destination);
-          const t = audio.currentTime + i * 0.35;
-          osc.start(t);
-          osc.stop(t + 0.2);
-        }
-      } catch { /* sem áudio */ }
-      try { navigator.vibrate?.([200, 100, 200]); } catch { /* iOS não vibra */ }
-    }
-
-    async function keepAwake(on) {
-      try {
-        if (on && !wakeLock && navigator.wakeLock) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener?.('release', () => { wakeLock = null; });
-        } else if (!on && wakeLock) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-      } catch { wakeLock = null; }
-    }
-
-    // ---------- descanso ----------
-    const nameOf = id => Object.values(gym).flat().find(e => e.id === id)?.name ?? '';
-
-    function renderBar() {
-      if (!rest) { bar.hidden = true; bar.replaceChildren(); return; }
-      const left = restRemaining(rest.endAt, Date.now());
-      const finished = left === 0;
-      bar.hidden = false;
-      bar.classList.toggle('finished', finished);
-      const text = h('div', 'rest-text');
-      text.append(h('span', 'rest-label', finished ? 'Descanso acabou' : 'Descanso'), h('span', 'rest-name', nameOf(rest.id)));
-      const stop = h('button', 'btn', finished ? 'OK' : 'Parar');
-      stop.type = 'button';
-      stop.dataset.act = 'rest-stop';
-      bar.replaceChildren(text, h('span', 'rest-time', finished ? '0:00' : formatClock(left)), stop);
-    }
-
-    function tick() {
-      if (!rest) return stopTicker();
-      const finishing = restRemaining(rest.endAt, Date.now()) === 0;
-      renderBar();
-      if (finishing) {
-        stopTicker();
-        keepAwake(false);
-        if (Date.now() - rest.endAt < 3000) beep(); // só apita se acabou agora, não ao reabrir o app
-      }
-    }
-
-    function stopTicker() { clearInterval(ticker); ticker = null; }
-
-    function startTicker() {
-      stopTicker();
-      ticker = setInterval(tick, 500);
-    }
-
-    function startRest(ex) {
-      unlockAudio();
-      rest = { id: ex.id, endAt: Date.now() + ex.rest * 1000, total: ex.rest };
-      saveRest(rest);
-      scheduleRest(ex.rest);
-      keepAwake(true);
-      renderBar();
-      startTicker();
-    }
-
-    function stopRest() {
-      rest = null;
-      saveRest(null);
-      cancelRest();
-      stopTicker();
-      keepAwake(false);
-      renderBar();
-    }
-
+    // ---------- alarme ----------
     async function refreshAlarm() {
       if (!pushSupported()) { alarm = 'indisponivel'; return; }
       alarm = (await alarmEnabled()) ? 'ligado' : (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'negado' : 'desligado');
@@ -361,10 +264,9 @@ export default {
       }
       if (act === 'rest') {
         const ex = gym[day].find(x => x.id === id);
-        if (ex) startRest(ex);
+        if (ex) rest.start(ex);
         return;
       }
-      if (act === 'rest-stop') return stopRest();
       if (act === 'enable-alarm') {
         const result = await enableAlarm();
         await refreshAlarm();
@@ -384,7 +286,7 @@ export default {
         saveGymDone(key, done);
         deletePhoto(editingId);
         setUrl(editingId, null);
-        if (rest?.id === editingId) stopRest();
+        rest.stopFor(editingId);
         persistGym();
         renderDay();
       }
@@ -431,13 +333,9 @@ export default {
       renderDay();
     }
 
-    // Ao voltar ao app: o timer pode ter acabado em segundo plano e o dia pode ter virado.
+    // Ao voltar ao app: o dia pode ter virado.
     function refresh() {
       if (document.visibilityState === 'hidden') return;
-      if (rest) {
-        tick();
-        if (restRemaining(rest.endAt, Date.now()) > 0) { keepAwake(true); if (!ticker) startTicker(); }
-      }
       const now = todayKey();
       if (now !== key) {
         key = now;
@@ -457,15 +355,9 @@ export default {
     window.addEventListener('focus', refresh);
 
     renderDays();
-    renderBar();
-    if (rest) {
-      if (restRemaining(rest.endAt, Date.now()) > 0) { startTicker(); keepAwake(true); }
-    }
     refreshAlarm();
 
     return () => {
-      stopTicker();
-      keepAwake(false);
       el.removeEventListener('click', onClick);
       el.removeEventListener('submit', onSubmit);
       el.removeEventListener('change', onChange);
