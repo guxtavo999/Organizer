@@ -25,14 +25,14 @@ export function createWidgetsScreen() {
       <ol class="steps">
         <li>Instale o <a href="${SCRIPTABLE_URL}" target="_blank" rel="noopener">Scriptable</a> pela App Store.
           <button type="button" class="btn" data-act="copy-code">Copiar código</button></li>
-        <li>No Scriptable, toque em <b>+</b>, cole o código e dê o nome <b>Organizer</b>.
+        <li>No Scriptable, toque em <b>+</b>, cole o código e dê o nome <b>Organizer</b>.</li>
+        <li>Volte aqui e copie a chave. A partir daí, sua rotina, copos e compromissos ficam também no servidor do Organizer. Quem tiver a chave consegue ver e marcar, então não mande para ninguém.
           <button type="button" class="btn" data-act="copy-key">Copiar chave</button></li>
-        <li>Toque em ▶ no script e cole a chave quando ele pedir.</li>
+        <li>No Scriptable, toque em ▶ no script e cole a chave quando ele pedir.</li>
         <li>Na Tela de Início, segure o dedo, toque em <b>Editar</b> › <b>Adicionar Widget</b> › <b>Scriptable</b> e escolha o tamanho.</li>
         <li>Segure o widget e toque em <b>Editar Widget</b>. Em <b>Script</b>, escolha Organizer. Em <b>When Interacting</b>, escolha <b>Run Script</b>. Em <b>Parameter</b>, escreva <b>rotina</b>, <b>agua</b> ou <b>agenda</b>.</li>
         <li>Na Tela Bloqueada é igual: segure o dedo, toque em <b>Personalizar</b> e adicione o Scriptable abaixo do relógio.</li>
       </ol>
-      <p class="routine-hint widgets-actions">Ao copiar a chave, sua rotina, copos e compromissos passam a ficar também no servidor do Organizer. Quem tiver a chave consegue ver e marcar, então não mande para ninguém.</p>
       ${cloud.connected() ? '<button type="button" class="btn danger" data-act="disconnect">Desconectar e apagar do servidor</button>' : ''}`;
   }
 

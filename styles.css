@@ -567,4 +567,4 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .widgets-status { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--water-soft); color: var(--water-deep); font-size: 14px; font-weight: 600; }
 .widgets-status[hidden] { display: none; }
 .widgets-status.bad { background: var(--late-soft); color: var(--late); }
-.widgets-actions { margin-top: 24px; }
+.steps a { color: var(--water-deep); }

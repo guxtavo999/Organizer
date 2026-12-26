@@ -51,7 +51,7 @@ export default {
 
     const ALERT_TEXTS = {
       ligado: ['Avisos ligados: 7 dias antes, 3 dias antes e no dia.', 'alerts-off', 'Desligar'],
-      desligado: ['Receba um aviso 7 dias antes, 3 dias antes e no dia.', 'alerts-on', 'Ativar avisos'],
+      desligado: ['Receba um aviso 7 dias antes, 3 dias antes e no dia. Para isso, suas listas ficam também no servidor do Organizer.', 'alerts-on', 'Ativar avisos'],
       negado: ['Notificações bloqueadas. Libere em Ajustes › Notificações › Organizer para receber os avisos.'],
       indisponivel: ['Para receber avisos dos compromissos, abra o app pelo ícone da Tela de Início.'],
     };

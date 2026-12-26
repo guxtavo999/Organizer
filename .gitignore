@@ -1,2 +1,3 @@
 _scratch/
 worker/node_modules/
+worker/.wrangler/

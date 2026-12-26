@@ -38,7 +38,7 @@ Rotina, água, compromissos, treino e trocas da dieta num app leve, sem cadastro
 O dia a dia pede cinco coisas que quase todo mundo tenta controlar de cabeça: **não esquecer o que precisa fazer**, **beber água**, **lembrar dos compromissos**, **manter o treino em dia** e **seguir a dieta sem errar nas trocas**. O Organizer junta essas cinco em um app só, com visual limpo e quase nenhum toque para usar.
 
 - **Simples:** cinco abas, um toque para marcar. Sem menus escondidos.
-- **Privado:** seus dados ficam só no seu aparelho. Não existe conta nem servidor guardando nada seu.
+- **Privado:** seus dados ficam só no seu aparelho, sem conta. Só vão para um servidor se você ativar os widgets ou os avisos da Agenda.
 - **Offline:** depois de instalado, abre e funciona em modo avião.
 - **Grátis e aberto:** código livre, para usar ou adaptar.
 
@@ -84,6 +84,7 @@ Seus compromissos, na ordem em que vão acontecer.
 - Toque em **+ Novo** e informe data, horário e o que é.
 - As cores avisam a urgência de relance: **vermelho** é hoje, **amarelo** são os próximos dias, **branco** é mais pra frente.
 - Toque em um compromisso para editar ou excluir.
+- Em **Ativar avisos**, chega uma notificação **7 dias antes**, **3 dias antes** e **no dia**.
 
 <br clear="right">
 
@@ -169,9 +170,22 @@ O app foi pensado para iPhone, mas é um site comum: no Chrome (Android ou compu
 
 ---
 
+## Widgets no iPhone
+
+Marque a **Rotina** e a **Água** e veja a **Agenda** na Tela de Início, com um resumo na Tela Bloqueada. Os widgets usam o [Scriptable](https://apps.apple.com/app/id1405459188), um app gratuito (iOS 17 ou mais novo). O passo a passo está no app, em **Rotina › Widgets no iPhone**.
+
+O que você marca no widget aparece ao abrir o app. No sentido contrário pode levar vários minutos, porque é o iPhone que decide quando atualizar um widget.
+
+---
+
 ## Privacidade
 
-Nada sai do seu aparelho. Textos e marcações ficam no armazenamento do navegador, e as fotos dos exercícios são reduzidas e guardadas no próprio aparelho. Não há login, rastreadores ou anúncios. A única parte com servidor é o **alarme de descanso**, que guarda apenas o endereço técnico de notificação do seu aparelho pelo tempo do descanso, sem nenhum dado seu.
+Por padrão, suas listas não saem do aparelho. Textos e marcações ficam no armazenamento do navegador, e as fotos dos exercícios são reduzidas e guardadas no próprio aparelho. Não há login, rastreadores ou anúncios.
+
+- **Alarme de descanso:** o servidor guarda só o endereço técnico de notificação do aparelho, pelo tempo do descanso.
+- **Widgets e avisos da Agenda (opcionais):** ao ativar um deles, o servidor passa a guardar a rotina, os copos, a meta, os compromissos e as marcações dos últimos 30 dias. Quem protege é uma chave que só existe no seu iPhone. Treinos e fotos não vão.
+- **Apagar:** em **Rotina › Widgets no iPhone › Desconectar** tudo sai do servidor na hora. Sem uso por 90 dias, é apagado sozinho (se houver compromissos marcados, 90 dias depois do último).
+- Quem administra o servidor consegue ler o que está guardado nele.
 
 ---
 
@@ -191,7 +205,8 @@ node tools/make-icons.mjs   # gera o logo e os ícones
 index.html · styles.css · manifest.webmanifest · sw.js   # app, estilo, instalação e modo offline
 js/tabs/        # uma aba por arquivo (rotina, agua, agenda, academia, gymcalc)
 js/             # regras de cada aba, armazenamento e fotos
-worker/         # servidor do alarme de descanso (Cloudflare Worker)
+widget/         # script dos widgets (Scriptable)
+worker/         # servidor do alarme, dos widgets e dos avisos (Cloudflare Worker)
 tests/          # testes automatizados
 docs/           # decisões de design, planos e notas
 ```
@@ -200,7 +215,7 @@ docs/           # decisões de design, planos e notas
 
 **Publicar atualização:** aumente `CACHE_VERSION` no `sw.js` e envie ao GitHub (o GitHub Pages publica sozinho).
 
-Mais detalhes: [`docs/ACADEMIA.md`](docs/ACADEMIA.md) (alarme e servidor) e [`docs/HANDOFF.md`](docs/HANDOFF.md).
+Mais detalhes: [`docs/ACADEMIA.md`](docs/ACADEMIA.md) (alarme e servidor), [`docs/WIDGETS.md`](docs/WIDGETS.md) (widgets e avisos) e [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ### Sincronizar vários computadores (opcional)
 
