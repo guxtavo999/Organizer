@@ -1,6 +1,7 @@
 import { todayKey } from '../date.js';
 import { isOverdue, msUntilNextEvent, validateTask, move, newTaskId } from '../routine.js';
-import { loadRoutineDay, saveRoutineDay, loadRoutineTasks, saveRoutineTasks } from '../storage.js';
+import { loadRoutineDay, saveRoutineDay, loadRoutineTasks, saveRoutineTasks, loadLastBackup } from '../storage.js';
+import { lastBackupText } from './backup.js';
 
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
 const UP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -25,7 +26,7 @@ export default {
   label: 'Rotina',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.8 1.8L9 5M4 12.5l1.8 1.8L9 11M4 18.5l1.8 1.8L9 17M12 7h8M12 13h8M12 19h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 
-  mount(el) {
+  mount(el, { open }) {
     let key = todayKey();
     let marks = loadRoutineDay(key);
     let tasks = loadRoutineTasks();
@@ -42,7 +43,9 @@ export default {
         <header class="page-head"><h1>Rotina</h1><button type="button" class="btn" data-act="edit">Editar</button></header>
         <p class="routine-count" aria-live="polite"></p>
         ${saveErrorHtml()}
-        <section class="tasks"></section>`;
+        <section class="tasks"></section>
+        <button type="button" class="backup-link" data-act="backup">Backup dos dados<span></span></button>`;
+      el.querySelector('.backup-link span').textContent = lastBackupText(loadLastBackup());
       const box = el.querySelector('.tasks');
       if (tasks.length === 0) {
         box.innerHTML = '<div class="empty-inline"><p class="empty-title">Nenhuma tarefa</p><p class="empty-text">Toque em Editar para montar sua rotina.</p></div>';
@@ -150,6 +153,7 @@ export default {
       if (!btn) return;
       const act = btn.dataset.act;
       const id = btn.dataset.id;
+      if (act === 'backup') return open('backup');
       if (act === 'edit') return renderEdit();
       if (act === 'done') return renderList();
       if (act === 'new') return renderForm(null);

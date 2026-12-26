@@ -159,9 +159,18 @@ O Organizer é um app web (PWA): não passa pela App Store e não precisa de dow
 
 ### Antes de usar, vale saber
 
-- **Os dados ficam só no seu iPhone.** Apagar o ícone da Tela de Início apaga também as suas marcações e listas.
+- **Os dados ficam só no seu iPhone.** Apagar o ícone da Tela de Início apaga também as suas marcações e listas. Antes de apagar ou trocar de aparelho, faça um [backup](#backup).
 - **Use sempre pelo ícone.** O que você marcar no Safari antes de instalar não passa para o app instalado.
 - **Atualizações são automáticas:** quando o app é atualizado, a nova versão entra na próxima vez que você abrir.
+
+### Backup
+
+No fim da aba **Rotina**, toque em **Backup dos dados**.
+
+- **Salvar backup** gera um arquivo `.json` com tudo: rotina, água, agenda, treinos e fotos. No iPhone abre o menu Compartilhar: escolha **Salvar em Arquivos** e guarde no iCloud Drive.
+- **Escolher arquivo** restaura um backup. O app mostra o que há nele e pede confirmação, porque o conteúdo atual é **substituído**.
+- O arquivo não tem senha. Guarde num lugar só seu.
+- O alarme de descanso precisa ser ativado de novo em cada aparelho.
 
 ### E no Android ou no computador?
 
@@ -171,7 +180,7 @@ O app foi pensado para iPhone, mas é um site comum: no Chrome (Android ou compu
 
 ## Privacidade
 
-Nada sai do seu aparelho. Textos e marcações ficam no armazenamento do navegador, e as fotos dos exercícios são reduzidas e guardadas no próprio aparelho. Não há login, rastreadores ou anúncios. A única parte com servidor é o **alarme de descanso**, que guarda apenas o endereço técnico de notificação do seu aparelho pelo tempo do descanso, sem nenhum dado seu.
+Nada sai do seu aparelho, a não ser o arquivo de backup que você mesmo salvar. Textos e marcações ficam no armazenamento do navegador, e as fotos dos exercícios são reduzidas e guardadas no próprio aparelho. Não há login, rastreadores ou anúncios. A única parte com servidor é o **alarme de descanso**, que guarda apenas o endereço técnico de notificação do seu aparelho pelo tempo do descanso, sem nenhum dado seu.
 
 ---
 

@@ -196,3 +196,58 @@ export function getLastTab(store) {
 export function setLastTab(id, store) {
   write('ultimaAba', id, store);
 }
+
+// Backup: tudo que é do usuário, no formato bruto { chave sem prefixo: JSON em texto }.
+// Fica de fora o que só faz sentido neste aparelho. Chaves novas entram no backup sozinhas.
+const DEVICE_KEYS = new Set(['ultimaAba', 'academia-descanso', 'backup-ultimo']);
+
+function isJson(text) {
+  try { JSON.parse(text); return true; } catch { return false; }
+}
+
+// Lança se o armazenamento estiver bloqueado: um backup vazio em silêncio seria pior que um erro.
+export function exportData(store) {
+  const s = store ?? globalThis.localStorage;
+  const data = {};
+  for (let i = 0; i < s.length; i++) {
+    const full = s.key(i);
+    if (!full.startsWith(PREFIX)) continue;
+    const key = full.slice(PREFIX.length);
+    const value = s.getItem(full);
+    if (!DEVICE_KEYS.has(key) && isJson(value)) data[key] = value; // dado corrompido o app já ignora
+  }
+  return data;
+}
+
+// Troca todos os dados pelos de `data`. Se não couber, volta ao que era e devolve false.
+export function replaceData(data, store) {
+  const s = store ?? defaultStore();
+  const put = entries => {
+    const old = [];
+    for (let i = 0; i < s.length; i++) {
+      const full = s.key(i);
+      if (full.startsWith(PREFIX) && !DEVICE_KEYS.has(full.slice(PREFIX.length))) old.push(full);
+    }
+    for (const full of old) s.removeItem(full);
+    for (const [key, value] of Object.entries(entries)) if (!DEVICE_KEYS.has(key)) s.setItem(PREFIX + key, value);
+  };
+  let before;
+  try {
+    before = exportData(s);
+    put(data);
+    return true;
+  } catch {
+    try { if (before) put(before); } catch { /* sem armazenamento */ }
+    return false;
+  }
+}
+
+// Dia (AAAA-MM-DD) do último backup feito neste aparelho, ou null.
+export function loadLastBackup(store) {
+  const day = read('backup-ultimo', store);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') ? day : null;
+}
+
+export function saveLastBackup(day, store) {
+  return write('backup-ultimo', day, store);
+}

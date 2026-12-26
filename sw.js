@@ -1,5 +1,5 @@
 // Para publicar uma atualização: aumente CACHE_VERSION.
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v12';
 const CACHE = `app-pessoal-${CACHE_VERSION}`;
 const ASSETS = [
   './',
@@ -14,6 +14,7 @@ const ASSETS = [
   './js/gym.js',
   './js/gymcalc.js',
   './js/photos.js',
+  './js/backup.js',
   './js/config.js',
   './js/push.js',
   './js/storage.js',
@@ -22,6 +23,7 @@ const ASSETS = [
   './js/tabs/agenda.js',
   './js/tabs/academia.js',
   './js/tabs/gymcalc.js',
+  './js/tabs/backup.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

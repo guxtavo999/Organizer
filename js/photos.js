@@ -66,3 +66,29 @@ export async function getPhoto(id) {
 export async function deletePhoto(id) {
   try { await run('readwrite', s => s.delete(id)); } catch { /* sem foto, sem problema */ }
 }
+
+// Para o backup: aqui os erros sobem, para a tela poder avisar.
+export async function readAllPhotos() {
+  const db = await openDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const keys = tx.objectStore(STORE).getAllKeys();
+      const blobs = tx.objectStore(STORE).getAll();
+      tx.oncomplete = () => resolve(keys.result.map((id, i) => [id, blobs.result[i]]));
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Troca todas as fotos numa transação só: ou entram todas, ou ficam as antigas.
+export async function replaceAllPhotos(entries) {
+  await run('readwrite', s => {
+    const req = s.clear();
+    for (const [id, blob] of entries) s.put(blob, id);
+    return req;
+  });
+}
