@@ -1,6 +1,7 @@
 // Lógica pura do envio de push (roda no Cloudflare Worker e no Node, para teste).
-// O push vai SEM corpo: o service worker do app já sabe o que mostrar. Assim não precisa criptografar nada,
-// só assinar com a chave VAPID, e a subscription só precisa do `endpoint`.
+// O push do descanso vai SEM corpo: o service worker do app já sabe o que mostrar, e basta o `endpoint`.
+// O dos avisos da Agenda leva texto criptografado (encrypt.js) e precisa também das chaves da inscrição.
+import { encryptPayload } from './encrypt.js';
 
 export const ALLOWED_ORIGIN = 'https://guxtavo999.github.io';
 const SUBJECT = 'https://guxtavo999.github.io/app-pessoal/';
@@ -46,7 +47,12 @@ export async function makeVapidHeader(endpoint, publicKey, privateJwk, now = Dat
   return `vapid t=${input}.${b64url(sig)}, k=${publicKey}`;
 }
 
-export async function sendPush(endpoint, env) {
+// Sem `message`: push vazio (alarme do descanso). Com { text, keys, ttl }: texto criptografado (avisos da Agenda).
+export async function sendPush(endpoint, env, message = null) {
   const authorization = await makeVapidHeader(endpoint, env.VAPID_PUBLIC, JSON.parse(env.VAPID_PRIVATE_JWK));
-  return fetch(endpoint, { method: 'POST', headers: { Authorization: authorization, TTL: '120', Urgency: 'high' } });
+  const headers = { Authorization: authorization, TTL: String(message?.ttl ?? 120), Urgency: 'high' };
+  if (!message) return fetch(endpoint, { method: 'POST', headers });
+  headers['Content-Encoding'] = 'aes128gcm';
+  headers['Content-Type'] = 'application/octet-stream';
+  return fetch(endpoint, { method: 'POST', headers, body: await encryptPayload(message.text, message.keys) });
 }

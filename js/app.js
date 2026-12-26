@@ -1,5 +1,6 @@
-import { getLastTab, setLastTab } from './storage.js';
+import { getLastTab, setLastTab, onLocalChange } from './storage.js';
 import { createRestTimer } from './rest.js';
+import { cloud } from './cloud.js';
 import rotina from './tabs/rotina.js';
 import agua from './tabs/agua.js';
 import agenda from './tabs/agenda.js';
@@ -40,9 +41,20 @@ for (const tab of TABS) {
   tabbar.append(btn);
 }
 
-show(getLastTab());
+// Aviso da Agenda tocado com o app fechado: abre em ./?aba=agenda.
+const asked = new URLSearchParams(location.search).get('aba');
+if (asked) history.replaceState(null, '', './');
+show(asked ?? getLastTab());
+
+// Widgets e avisos: envia logo após cada mudança e busca o que foi marcado no widget ao abrir ou voltar.
+onLocalChange(cloud.schedule);
+if (cloud.connected()) cloud.sync();
+document.addEventListener('visibilitychange', () => { if (cloud.connected()) cloud.sync(); });
+window.addEventListener('online', () => { if (cloud.connected()) cloud.sync(); });
 
 if ('serviceWorker' in navigator) {
+  // ... e com o app aberto, o sw.js manda uma mensagem.
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.tab) show(e.data.tab); });
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 if (navigator.storage?.persist) {

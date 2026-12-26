@@ -1,5 +1,5 @@
 // Para publicar uma atualização: aumente CACHE_VERSION.
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v12';
 const CACHE = `app-pessoal-${CACHE_VERSION}`;
 const ASSETS = [
   './',
@@ -15,6 +15,8 @@ const ASSETS = [
   './js/gymcalc.js',
   './js/photos.js',
   './js/config.js',
+  './js/cloud.js',
+  './js/widgets-screen.js',
   './js/push.js',
   './js/rest.js',
   './js/storage.js',
@@ -23,6 +25,7 @@ const ASSETS = [
   './js/tabs/agenda.js',
   './js/tabs/academia.js',
   './js/tabs/gymcalc.js',
+  './widget/organizer.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -52,23 +55,33 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Alarme do descanso: o servidor manda um push sem corpo quando o tempo acaba.
-// No iOS toda notificação push precisa mostrar algo, por isso o texto é fixo aqui.
+// Push com texto = aviso da Agenda ({ title, body, tag, tab }). Push vazio = alarme do descanso.
+// No iOS toda notificação push precisa mostrar algo, por isso o descanso é também o que aparece se o texto vier ruim.
+function pushMessage(data) {
+  try {
+    const m = data?.json();
+    if (m && typeof m.title === 'string') return m;
+  } catch { /* sem texto */ }
+  return null;
+}
+
 self.addEventListener('push', event => {
-  event.waitUntil(self.registration.showNotification('Descanso acabou', {
-    body: 'Hora da próxima série 💪',
-    tag: 'descanso',
-    renotify: true,
-    icon: './icons/icon-192.png',
-  }));
+  const m = pushMessage(event.data);
+  const icon = './icons/icon-192.png';
+  event.waitUntil(m
+    ? self.registration.showNotification(m.title, { body: m.body, tag: m.tag, icon, data: { tab: m.tab } })
+    : self.registration.showNotification('Descanso acabou', { body: 'Hora da próxima série 💪', tag: 'descanso', renotify: true, icon }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const tab = event.notification.data?.tab;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       const open = list.find(c => 'focus' in c);
-      return open ? open.focus() : self.clients.openWindow('./');
+      if (!open) return self.clients.openWindow(tab ? `./?aba=${tab}` : './');
+      if (tab) open.postMessage({ tab });
+      return open.focus();
     }),
   );
 });
