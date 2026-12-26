@@ -4,7 +4,7 @@ Plano executado: `docs/superpowers/plans/2026-12-01-aba-academia.md`.
 
 ## O que é
 
-Aba **Academia**: 7 dias da semana (Seg→Dom); cada dia tem exercícios com nome, foto, descrição ("como fazer"), séries, repetições e descanso (s). Marcar como feito zera todo dia. Botão "Descansar" inicia um timer; ao acabar, apita na tela e, com o app minimizado, chega uma **notificação push**.
+Aba **Academia**: 7 dias da semana (Seg→Dom); cada dia tem exercícios com nome, foto, descrição ("como fazer"), séries, repetições e descanso (s). Marcar como feito zera todo dia. Botão "Descansar" inicia um timer, que continua contando em todas as abas (`js/rest.js`, faixa `#rest-bar` fora do `#view`); ao acabar, apita na tela e, com o app minimizado, chega uma **notificação push**.
 
 ## Onde ficam os dados (no iPhone)
 

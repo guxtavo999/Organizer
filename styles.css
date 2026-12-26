@@ -52,8 +52,9 @@ html, body {
 
 button { font: inherit; color: inherit; touch-action: manipulation; }
 
+#page { display: flow-root; min-height: 100%; }
+
 #view {
-  min-height: 100%;
   padding:
     calc(env(safe-area-inset-top) + 16px)
     calc(env(safe-area-inset-right) + 16px)
@@ -468,13 +469,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 12px;
+  margin:
+    calc(env(safe-area-inset-top) + 16px)
+    calc(env(safe-area-inset-right) + 16px)
+    0
+    calc(env(safe-area-inset-left) + 16px);
   padding: 10px 12px;
   border: 1.5px solid var(--water);
   border-radius: 16px;
   background: var(--water-soft);
 }
 .rest-bar[hidden] { display: none; }
+.rest-bar:not([hidden]) + #view { padding-top: 12px; }
 .rest-bar.finished { border-color: var(--week); background: var(--week-soft); }
 .rest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rest-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--water-deep); }

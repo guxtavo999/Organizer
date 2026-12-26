@@ -1,5 +1,5 @@
 // Para publicar uma atualização: aumente CACHE_VERSION.
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v11';
 const CACHE = `app-pessoal-${CACHE_VERSION}`;
 const ASSETS = [
   './',
@@ -16,6 +16,7 @@ const ASSETS = [
   './js/photos.js',
   './js/config.js',
   './js/push.js',
+  './js/rest.js',
   './js/storage.js',
   './js/tabs/rotina.js',
   './js/tabs/agua.js',

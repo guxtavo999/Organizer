@@ -1,4 +1,5 @@
 import { getLastTab, setLastTab } from './storage.js';
+import { createRestTimer } from './rest.js';
 import rotina from './tabs/rotina.js';
 import agua from './tabs/agua.js';
 import agenda from './tabs/agenda.js';
@@ -10,6 +11,7 @@ const TABS = [rotina, agua, agenda, academia, gymcalc];
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
+const rest = createRestTimer(document.getElementById('rest-bar')); // continua valendo ao trocar de aba
 let cleanup = null;
 let current = null;
 
@@ -19,7 +21,7 @@ function show(id) {
   if (typeof cleanup === 'function') cleanup();
   view.replaceChildren();
   window.scrollTo(0, 0);
-  cleanup = tab.mount(view) ?? null;
+  cleanup = tab.mount(view, { rest }) ?? null;
   current = tab.id;
   setLastTab(tab.id);
   for (const btn of tabbar.children) {

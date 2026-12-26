@@ -39,7 +39,7 @@ test('cleanup da Academia remove os ouvintes que ela pôs no #view, no document 
   };
   try {
     const view = fakeView();
-    const cleanup = academia.mount(view);
+    const cleanup = academia.mount(view, { rest: { start() {}, stopFor() {} } });
     assert.ok(view.listeners.length > 0);
     assert.ok(docListeners.size > 0 && winListeners.size > 0);
     cleanup();
@@ -47,6 +47,26 @@ test('cleanup da Academia remove os ouvintes que ela pôs no #view, no document 
     assert.equal(docListeners.size, 0);
     assert.equal(winListeners.size, 0);
   } finally {
+    delete globalThis.document;
+    delete globalThis.window;
+  }
+});
+
+test('trocar de aba com descanso rodando não mexe no timer', () => {
+  globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, createElement: () => stub() };
+  globalThis.window = { addEventListener() {}, removeEventListener() {} };
+  const calls = [];
+  const rest = { start: () => calls.push('start'), stopFor: () => calls.push('stopFor') };
+  const realSet = globalThis.setInterval;
+  const realClear = globalThis.clearInterval;
+  globalThis.setInterval = () => { calls.push('setInterval'); return 1; };
+  globalThis.clearInterval = () => { calls.push('clearInterval'); };
+  try {
+    academia.mount(fakeView(), { rest })();
+    assert.deepEqual(calls, []);
+  } finally {
+    globalThis.setInterval = realSet;
+    globalThis.clearInterval = realClear;
     delete globalThis.document;
     delete globalThis.window;
   }
